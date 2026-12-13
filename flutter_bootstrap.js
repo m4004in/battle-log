@@ -36,4 +36,22 @@ if (!window._flutter) {
 }
 _flutter.buildConfig = {"engineRevision":"c29809135135e262a912cf583b2c90deb9ded610","builds":[{"compileTarget":"dart2js","renderer":"canvaskit","mainJsPath":"main.dart.js"},{}]};
 
-_flutter.loader.load();
+
+_flutter.loader.load({
+  onEntrypointLoaded: async function (engineInitializer) {
+    // 서비스워커를 쓰지 않는다 (항상 최신 파일을 받도록)
+    try {
+      if ('serviceWorker' in navigator) {
+        const rs = await navigator.serviceWorker.getRegistrations();
+        rs.forEach((r) => r.unregister());
+      }
+      if (window.caches && caches.keys) {
+        const ks = await caches.keys();
+        ks.forEach((k) => caches.delete(k));
+      }
+    } catch (e) {}
+
+    const appRunner = await engineInitializer.initializeEngine();
+    await appRunner.runApp();
+  },
+});

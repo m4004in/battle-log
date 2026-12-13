@@ -74,6 +74,25 @@
 <body>
   <div id="boot-splash"><div class="spinner"></div></div>
   <script>
+    // ── 0) 옛 서비스워커/캐시 완전 제거 ──────────────────────────
+    // 예전 배포본의 서비스워커가 남아 있으면 브라우저가 옛 main.dart.js 를
+    // 계속 보여준다(업데이트가 안 된 것처럼 보임). 그래서 먼저 지운다.
+    (function () {
+      try {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistrations().then(function (rs) {
+            rs.forEach(function (r) { r.unregister(); });
+          }).catch(function () {});
+        }
+        if (window.caches && caches.keys) {
+          caches.keys().then(function (ks) {
+            ks.forEach(function (k) { caches.delete(k); });
+          }).catch(function () {});
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <script>
     (function () {
       var splash = document.getElementById('boot-splash');
       var removed = false;
